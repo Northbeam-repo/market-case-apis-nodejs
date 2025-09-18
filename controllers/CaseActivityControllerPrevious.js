@@ -2,7 +2,6 @@ import validator from 'validator';
 import db from '../models/config.js';
 const CaseActivity = db.CaseActivity;
 const UserCase = db.UserCase;
-const Users = db.Users;
 const UserProfileDetail = db.UserProfileDetail;
 
 export default {
@@ -124,8 +123,4 @@ export default {
             return;
         }
     },
-
-    // updateActivity: async (req,res) => {
-        
-    // }
 }

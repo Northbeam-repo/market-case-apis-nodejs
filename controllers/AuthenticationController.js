@@ -1,6 +1,3 @@
-import passport from 'passport';
-// import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
-import { Op } from 'sequelize';
 import bcrypt from 'bcrypt';
 import JwtPkg from "jsonwebtoken";
 import validator from 'validator';
@@ -20,7 +17,6 @@ export default {
 
     login: async (req,res) => {
         let user_errors = {};
-        // try {
             const {email,password} = req.body;
             const d = new Date();
             let day = d.getDate();
@@ -55,8 +51,6 @@ export default {
                 return;
             }
 
-            // if(result.status != 'approved'){
-            // if(result.status != 'unblocked'){
             if(result.status == 'blocked'){
                 user_errors.password = ['you can not login with blocked status, please contact admin'];
                 res.status(422).json({'message':'error occurred','errors':user_errors});
@@ -84,7 +78,6 @@ export default {
                 }
             });
 
-            // console.log(check_user_loggedin_today); return;
             if(!check_user_loggedin_today){
                 await DailyActiveUser.create({
                     logged_in_user_id:userId,
@@ -103,15 +96,5 @@ export default {
                 return;
             });
 
-        // } catch (error) {
-        //     let exception_error = {};
-        //     exception_error.exception_error = [error.message];
-        //     res.status(422).json({'message':'exception error','errors':exception_error});
-        //     return;
-        // }
     },
-
-    logout: async (req,res) => {
-             
-    }
 }

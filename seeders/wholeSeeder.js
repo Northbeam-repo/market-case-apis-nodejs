@@ -1,11 +1,8 @@
-import { generate, count } from "random-words";
 import bcrypt from 'bcrypt';
 import db from "../models/config.js";
 
-import fs, { readdirSync } from 'fs';
-import node_path from "path";
+import fs from 'fs';
 const dir_path = 'public/';
-const __dirname = new URL('.', import.meta.url).pathname;
 
 const Category = db.Category;
 const Users = db.Users;
@@ -237,11 +234,6 @@ export default {
             ]
             
             await HelpAndSupport.bulkCreate(help_and_support_payload);
-            // const help_and_support_result = await HelpAndSupport.bulkCreate(help_and_support_payload);
-            // res.status(201).json(help_and_support_result);
-            // return help_and_support_payload;
-
-
 
         } catch (error) {
             res.status(500).json(error.message);

@@ -1,7 +1,6 @@
 import { Op } from "sequelize";
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import express from 'express';
-const app = express()
 import db from "../models/config.js";
 const Users = db.Users;
 const UserProfileDetail = db.UserProfileDetail;
@@ -23,20 +22,6 @@ export default {
         }
     },
 
-    accountApprove: async (res,email) => {
-        let account_status_result = await Users.findOne({
-            where:{
-                email:email,
-                status:'approved'
-            }
-        });
-
-        if(!account_status_result){
-            res.status(422).json({'success':'false','message':'you can not post a case with this status'});
-            return;
-        }
-    },
-
     checkProfilePercentage: async (req,res) => {
         let logged_in_user = null;            
         logged_in_user = decodeJwtToken(req,res);
@@ -45,8 +30,6 @@ export default {
             where:{user_id:logged_in_user.userId}
         });
 
-        // Lawyer doesnt have marital status / occupation / employer
-        // LF doesnt have occupation / employer
         if(logged_in_user.userType == 'lawyer'){
             
             personal_information_percentageous = (personal_information_result.dataValues.gender != null) ? personal_information_percentageous+=20 : personal_information_percentageous;

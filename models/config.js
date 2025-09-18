@@ -1,7 +1,6 @@
 import { Sequelize,DataTypes } from "sequelize";
 import dotenv from 'dotenv';
 dotenv.config();
-import SequelizePaginate from "sequelize-paginate";
 
 const sequelize = new Sequelize(
     process.env.DATABASE,
@@ -21,15 +20,10 @@ sequelize.authenticate().then(()=>{
 });
 
 sequelize.sync({ alter:true }).then((response) => {
-// sequelize.sync({ force: false }).then((response) => {
     console.log('all tables created successfully!');
 }).catch((error) => {
     console.error('Unable to create table : ', error);
 });
-
-
-// export {sequelize}
-//  Models
 
 const Category = sequelize.define("categories", {
     name: {
@@ -179,14 +173,6 @@ const Users = sequelize.define("users", {
         }
     },
 
-    // status: {
-    //   type: DataTypes.ENUM({
-    //     values: ['approved','pending','blocked']
-    //   }),
-    //   allowNull: false,
-    //   defaultValue: 'approved'
-    // },
-
     status: {
       type: DataTypes.ENUM({
         values: ['approved','pending','blocked','unblocked']
@@ -294,14 +280,6 @@ const Users = sequelize.define("users", {
     city: {
         type: DataTypes.STRING
     },
-
-    // state: {
-    //     type: DataTypes.INTEGER,
-    //     references: {
-    //         model: 'states',
-    //         key: 'id'
-    //     }
-    // },
 
     state: {
         type: DataTypes.STRING,
@@ -1113,44 +1091,7 @@ const ChatUser = sequelize.define('chat_users',{
         type:DataTypes.STRING,
         allowNull: true
     },
-
-    // current_user: {
-    //     type: DataTypes.INTEGER,
-    //     references: {
-    //         model: 'users',
-    //         key: 'id'
-    //     }
-    // },
-
-    // receiver_user: {
-    //     type: DataTypes.INTEGER,
-    //     references: {
-    //         model: 'users',
-    //         key: 'id'
-    //     }
-    // }
 });
-
-
-// const ChatUser2 = sequelize.define('chat_users2',{
-    
-//     receiver_id: {
-//         type: DataTypes.INTEGER,
-//         references: {
-//             model: 'users',
-//             key: 'id'
-//         }
-//     },
-
-//     sender_id: {
-//         type: DataTypes.INTEGER,
-//         references: {
-//             model: 'users',
-//             key: 'id'
-//         }
-//     },
-// });
-
 
 const ChatPermission = sequelize.define('chat_permissions',{
 
@@ -1207,106 +1148,6 @@ const Notification = sequelize.define('notifications',{
     }
     
 });
-
-// const NotificationSetting = sequelize.define('notification_settings',{
-    
-//     notifiable_id: {
-//         type: DataTypes.INTEGER,
-//         references: {
-//             model: 'users',
-//             key: 'id'
-//         }
-//     },
-
-//     lawyer_bid_notification: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     bid_rescindment_by_lawyer: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     chat_notifications: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     new_question_alerts: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     litigation_finance_firm_bid: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     bid_withdrawal_by_finance_firm: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     case_status_update: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     end_of_lawyer_bid_period: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     end_of_finance_firm_bid_period: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     contract_signing_notification: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     },
-
-//     case_removal_by_marketcase: {
-//         type: DataTypes.ENUM({
-//             values: ['0','1']
-//           }),
-//           allowNull: false,
-//           defaultValue: '0'
-//     }
-
-// });
 
 const NotificationSetting = sequelize.define('notification_settings',{
     
@@ -1603,8 +1444,6 @@ const LawyerAssignedCase = sequelize.define('lawyer_assigned_cases',{
     }
 });
 
-// Relations
-
 Users.hasOne(UserProfileDetail,{
     foreignKey:'user_id'
 });
@@ -1642,10 +1481,6 @@ UserCase.hasMany(CaseFaq,{
     foreignKey: 'case_id'
 });
 
-// UserCase.belongsTo(UserProfileDetail,{
-//     foreignKey: 'case_poster_id',
-// });
-
 UserCase.hasOne(UserProfileDetail,{
     foreignKey: 'user_id',
     sourceKey: 'case_poster_id'
@@ -1672,11 +1507,6 @@ CaseLitigationFirmBid.hasMany(Users, {
     sourceKey: 'plaintiff_id'
 });
 
-// CaseLitigationFirmBid.hasMany(UserProfileDetail, {
-//     foreignKey:'id',
-//     sourceKey: 'plaintiff_id'
-// });
-
 CaseLitigationFirmBid.hasMany(UserProfileDetail, {
     foreignKey:'user_id',
     sourceKey: 'plaintiff_id'
@@ -1695,11 +1525,6 @@ CaseLitigationFirmBid.hasMany(CaseDocument, {
 CaseLitigationFirmBid.hasMany(CompoundType, {
     foreignKey: 'id'
 });
-
-// CaseLitigationFirmBid.belongsToMany(Users,{
-//     foreignKey: 'id',
-//     sourceKey: 'user_id'
-// });
 
 CaseLitigationFirmBid.hasMany(CaseActivity, {
     foreignKey: 'case_id',
@@ -1754,7 +1579,6 @@ CaseActivity.hasMany(Users,{
 
 CaseActivity.hasMany(UserProfileDetail,{
     foreignKey:'id',
-    // sourceKey:'user_id' // Plaintriff id
     sourceKey:'lawyer_id'
 });
 

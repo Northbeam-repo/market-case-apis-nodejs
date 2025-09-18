@@ -1,11 +1,8 @@
 import validator from 'validator';
 import db from "../models/config.js";
-const Users = db.Users;
 const Chat = db.Chat;
 const NotificationSetting = db.NotificationSetting;
 const Notification = db.Notification;
-import mailer from '../utils/mailer.js';
-const dir_path = 'public/';
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 
 export default {
@@ -18,8 +15,6 @@ export default {
             
             let logged_in_user = null;            
             logged_in_user = decodeJwtToken(req,res);
-            // res.status(200).json({'req_body':req.body,'logged in user id':logged_in_user.userId})
-            // return;
             let find_user = await NotificationSetting.findOne({
                 where:{
                     notifiable_id:logged_in_user.userId
@@ -145,9 +140,6 @@ export default {
                 }
             }
             
-
-            
-
             if(!find_user){
                 qResult = await NotificationSetting.create(payload);
             }else{
@@ -178,9 +170,6 @@ export default {
     listNotificationById: async (req,res) => {
         try {
 
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
-
             let user_errors = {};
             if(validator.isEmpty(req.body.user_id)){
                 user_errors.user_id = ['user id is required']
@@ -191,7 +180,6 @@ export default {
             let list_notifications = await NotificationSetting.findOne({
                 where:{
                     notifiable_id:req.body.user_id
-                    // notifiable_id:logged_in_user.userId
                 }
             });
 

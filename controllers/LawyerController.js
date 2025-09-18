@@ -1,16 +1,10 @@
-import bcrypt from 'bcrypt';
-import fs from 'fs';
 import validator from 'validator';
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import db from "../models/config.js";
 
-const Users = db.Users;
 const UserProfileDetail = db.UserProfileDetail;
 const LawyerAssignedCase = db.LawyerAssignedCase;
 const UserCase = db.UserCase;
-
-import mailer from '../utils/mailer.js';
-const dir_path = 'public/';
 
 export default {
 
@@ -55,9 +49,7 @@ export default {
                 },
             });
 
-            const page_no = 0;
             const no_of_records_per_page = limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             let total_pages = Math.ceil(no_of_records / no_of_records_per_page);
             total_pages = total_pages ? total_pages : 1;
 

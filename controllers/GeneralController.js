@@ -1,7 +1,6 @@
 import validator from 'validator';
 import db from '../models/config.js';
 import mailer from '../utils/mailer.js';
-import { Sequelize } from 'sequelize';
 import ejs from 'ejs';
 import path from 'path';
 
@@ -9,12 +8,7 @@ const Contact = db.Contact;
 const Subscribe = db.Subscribe;
 const State = db.State;
 const CompoundType = db.CompoundType;
-const Users = db.Users;
-const DailyActiveUser = db.DailyActiveUser;
-const Category = db.Category;
-const sequelize = db.sequelize;
 const __dirname = new URL('.', import.meta.url).pathname;
-const dir_path = 'public/';
 
 export default {
     
@@ -134,30 +128,6 @@ export default {
                 return;
             }
 
-            // const sendMailToMarketCase = {
-            //     from: `Subscribe <${email}>`,
-            //     to: 'dev.ali.artech@gmail.com',
-            //     subject: 'Subscribe',
-            //     html: `<h1>Subscribed</h1>
-            //     <p>A visitor with has subscribed at MarketCase
-            //     <br /><br />
-            //     <h3>MarketCase</h3>`
-            // };
-
-            // const market_case_email = 'dev.ali.artech@gmail.com';
-            // const sendMailToVisitor = {
-            //     from: `MarketCase <${market_case_email}>`,
-            //     to: email,
-            //     subject: 'Suscribed at MarketCase',
-            //     html: `<h1>Welcome</h1>
-            //     <p>Thank you for subscribing at our portal</p>
-            //     <br /><br />
-            //     <h3>MarketCase</h3>`
-            // };
-            
-            // await mailer(res,'dev.ali.artech@gmail.com',sendMailToMarketCase);
-            // await mailer(res,email,sendMailToVisitor);
-
             let mailOptions = null;
             ejs.renderFile(path.join(__dirname, '../public/views/templates/subscribe.ejs'), {}, (err,data) => {
                 
@@ -171,8 +141,6 @@ export default {
                 
             })
 
-
-            // await mailer(res,'dev.ali.artech@gmail.com',mailOptions);
             await mailer(res,email,mailOptions);
 
             res.status(201).json({'success':'true','message':'you have successfully subscribed'});

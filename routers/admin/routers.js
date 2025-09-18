@@ -4,7 +4,6 @@ const router = new express.Router;
 import verifyjwtToken from '../../middlewares/token-middleware.js'
 import CustomError from '../../utils/CustomError.js';
 
-// import passport from 'passport';
 
 import { uploadProfileImage } from '../../utils/upload-profile-picture.js';
 import { uploadGovtIds } from '../../utils/upload-govt-ids.js';
@@ -20,7 +19,6 @@ import HelpAndSupportController from '../../controllers/HelpAndSupportController
 import GeneralFAQsController from '../../controllers/GeneralFAQsController.js';
 import BidController from '../../controllers/BidController.js';
 import newCaseNotification from '../../notifications/new-case-notification.js';
-import FavouriteCaseController from '../../controllers/FavouriteCaseController.js';
 import PaymentController from '../../controllers/PaymentController.js';
 import AdminController from '../../controllers/AdminController.js';
 import NotificationController from '../../controllers/NotificationController.js';

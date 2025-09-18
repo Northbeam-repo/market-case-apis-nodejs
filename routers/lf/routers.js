@@ -6,14 +6,11 @@ import CustomError from '../../utils/CustomError.js';
 
 import { uploadProfileImage } from '../../utils/upload-profile-picture.js';
 import { uploadCaseDocuments } from '../../utils/upload-case-documents.js';
-// import { uploadCaseNDA } from '../../utils/upload-case-nda.js';
 import { uploadGovtIds } from '../../utils/upload-govt-ids.js';
-import { uploadPlaintiffLitigationSignature } from '../../utils/upload-plaintiff-litigation-signature.js';
 import { uploadPlaintiffAgreementSignatureMC } from '../../utils/upload-plaintiff-agreement-signature-mc.js';
 import { uploadLawyerMCAgreementSignatureMC } from '../../utils/lf-lawyer-mc-agreement-signature.js';
 
 import UserController from '../../controllers/UserController.js';
-import AuthenticationController from '../../controllers/AuthenticationController.js';
 import PasswordController from '../../controllers/PasswordController.js';
 import CaseController from '../../controllers/CaseController.js';
 import CategoryController from '../../controllers/CategoryController.js';
@@ -43,7 +40,6 @@ router.get('/list-feeses', verifyjwtToken, AdminController.listFeeStructure);
 
 router.post('/signup', UserController.signup);
 
-// router.get('/list-users', verifyjwtToken, UserController.listUsers);
 router.post('/list-current-user-information', verifyjwtToken, UserController.listCurrentUserInfo);
 router.post('/list-user-information-by-id', verifyjwtToken, UserController.listUserInfoById);
 router.put('/update-profile-step1', verifyjwtToken, UserController.updateProfileStep1);
@@ -114,9 +110,7 @@ router.post('/list-open-auction-bidding-by-case', verifyjwtToken, CaseController
 router.post('/nda', uploadCaseNDA, CaseController.addNDA);
 
 router.post('/change-bid-status', verifyjwtToken, BidController.changeBidStatus);
-// router.post('/litigation-agreement', verifyjwtToken, uploadPlaintiffLitigationSignature, BidController.litigationAgreement);
 router.post('/litigation-agreement', verifyjwtToken, uploadPlaintiffLitigationAgreement, BidController.litigationAgreement);
-// router.post('/change-case-status-by-plaintiff', verifyjwtToken, BidController.changeCaseStatusByPlaintiff);
 router.get('/list-litigation-bids-by-filter', verifyjwtToken, BidController.listLitigationBidsByFilter);
 
 router.post('/list-lawyers', verifyjwtToken, PlaintiffController.listLawyer);
@@ -125,7 +119,6 @@ router.post('/assign-case-to-lawyer', verifyjwtToken, PlaintiffController.assign
 // LF Case Management
 router.post('/list-lf-cases-by-status', verifyjwtToken, BidController.listLFCasesByStatus);
 router.get('/list-chat-users', verifyjwtToken, ChatController.listChatUsers);
-// router.get('/list-chat-users2', ChatController.listChatUsers2);
 router.post('/add-chat-message', verifyjwtToken, uploadChatDocuments, ChatController.addChatMessage);
 router.post('/mark-as-read', verifyjwtToken, ChatController.markAsRead);
 router.post('/one-to-one-chat', verifyjwtToken, ChatController.oneToOneChat);

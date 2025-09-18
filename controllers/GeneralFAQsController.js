@@ -61,8 +61,6 @@ export default {
         let user_errors = {};
         try {
 
-            // res.status(200).json(req.body);
-            // return;
             const offset1 = parseInt(req.body.offset);
             const limit = parseInt(req.body.limit);
 
@@ -81,9 +79,6 @@ export default {
             for(let category of list_categories){
                 all_categories.push(category.id);
             }
-            
-            // where_clause = {
-            // }
             
             if(req.body.search_key.length >= 1){
                 where_clause = {
@@ -115,9 +110,7 @@ export default {
             const no_of_records = await GeneralFaq.count({
                 where:where_clause
             });
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             const total_pages = Math.ceil(no_of_records / no_of_records_per_page);
 
             res.status(200).json({'success':'true','data':list_general_faqs,'pages':total_pages,'no_of_records':no_of_records});

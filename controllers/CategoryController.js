@@ -28,7 +28,6 @@ export default {
             return;
             
         } catch (error) {
-            let exception_error = error.message;
             res.status(422).json({'message':'validation error',exception_error:[error.errors]});
             return;
         }

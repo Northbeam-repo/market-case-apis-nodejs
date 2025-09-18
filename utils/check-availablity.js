@@ -1,4 +1,3 @@
-import { Op } from "sequelize";
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import db from "../models/config.js";
 

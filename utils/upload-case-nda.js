@@ -11,7 +11,6 @@ const storage = multer.diskStorage({
     }
 });
 
-// const uploadCaseDocuments = multer({storage:storage}).any('case_documents',3);
 const uploadCaseNDA = multer({
     storage,
     limits: {

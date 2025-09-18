@@ -140,9 +140,7 @@ export default {
             
             const offset1 = parseInt(req.body.offset);
             const limit = parseInt(req.body.limit);
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             let response = null;
             if(req.body.search_key.length >= 1){
                 helpAndSupportData = await HelpAndSupport.findAll({

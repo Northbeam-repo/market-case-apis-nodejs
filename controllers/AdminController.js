@@ -1,6 +1,5 @@
 import validator from 'validator';
 import db from '../models/config.js';
-import { Op, Sequelize } from 'sequelize';
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import CaseNotification from '../notifications/new-case-notification.js'
 const sequelize = db.sequelize;
@@ -10,14 +9,11 @@ const UserCase = db.UserCase;
 const Category = db.Category;
 const CaseDocument = db.CaseDocument;
 const CaseLitigationFirmBid = db.CaseLitigationFirmBid
-const UserProfileDetail = db.UserProfileDetail
 const Users = db.Users
 const LawyerAssignedCase = db.LawyerAssignedCase
 const Payment = db.Payment
 const CaseFavourite = db.CaseFavourite
 const Contact = db.Contact
-const Notification = db.Notification;
-const NotificationSetting = db.NotificationSetting;
 const Subscribe = db.Subscribe;
 
 export default {
@@ -55,7 +51,7 @@ export default {
                     lawyer_fee_amount:mc_fee_amount
                 }
             }
-            // const add_feeses = await FeeStructure.create(payload);
+
             const add_feeses = await FeeStructure.update(payload,{
                 where:{
                     id:1
@@ -148,46 +144,12 @@ export default {
         }
     },
 
-    listFeeStructure1: async (req,res) => {
-        try {
-            
-            const list_fee_structure = await FeeStructure.findAll();
-            res.status(200).json({'success':'true','data':list_fee_structure});
-            return;
-
-        } catch (error) {
-            let exception_error = {};
-            exception_error.exception_error = [error.message];
-            res.status(422).json({'message':'exception error','errors':exception_error});
-            return;
-        }
-    },
-
-    // listAllCases: async (req,res) => {
-    //     try {
-            
-    //         await UserCase.findAll().then((response)=>{
-    //             res.status(200).json({'success':'true','data':response})
-    //             return;
-    //         }).catch((error)=>{
-    //             res.status(422).json({'success':'false','message':'error occurred','errors':[error.message]})
-    //             return;
-    //         });
-    //     } catch (error) {
-    //         let exception_error = {};
-    //         exception_error.exception_error = [error.message];
-    //         res.status(422).json({'message':'exception error','errors':exception_error});
-    //         return;
-    //     }
-    // },
-
     listAllCases: async (req,res) => {
         try {
 
             let user_errors = {};
             let where_clause = null;
             let all_categories = [];
-            let date_now = Date.now(); // this is being used for query filter
 
             if(validator.isEmpty(req.body.offset)){
                 user_errors.offset = ['offset is required for pagination'];
@@ -210,9 +172,6 @@ export default {
                 category_id:(req.body.case_type ? req.body.case_type : all_categories),
                 financing_type:(req.body.financing_type ? req.body.financing_type : ['New','Sell a Claim']),
                 case_status:(req.body.status ? req.body.status : ['waiting','accept','withdraw','decline','completed']) 
-                // bid_duration_date:{
-                //     [Op.gte]:`${date_now}`
-                // }
             }
 
 
@@ -226,17 +185,8 @@ export default {
                 offset: offset1,
                 limit: limit,
             });
-            // .then((response)=>{
-            //     res.status(200).json({'success':'true','data':response})
-            //     return;
-            // }).catch((error)=>{
-            //     res.status(422).json({'success':'false','message':'error occurred','errors':[error.message]})
-            //     return;
-            // });
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             let no_of_records = null;
             
             no_of_records = await UserCase.count({
@@ -339,7 +289,6 @@ export default {
             if(disable_case){
 
                 payload = (disable_case.active == 1 ? {active:'0'} : {active:'1'});
-                // console.log(payload); return;
                 await UserCase.update(payload,{
                     where:{
                         id:req.body.case_id
@@ -354,7 +303,7 @@ export default {
 
 
 
-                bids_payload = disable_case_bids.active == 1 ? {active:'0'} : {active:'1'};
+                disable_case_bids.active == 1 ? {active:'0'} : {active:'1'};
                 
                 await CaseLitigationFirmBid.update(payload,{
                     where:{
@@ -380,7 +329,6 @@ export default {
             let user_errors = {};
             let logged_in_user = null;            
             let list_user_cases = null;
-            logged_in_user = decodeJwtToken(req,res);
             const offset1 = parseInt(req.body.offset);
             const limit = parseInt(req.body.limit);
 
@@ -400,9 +348,7 @@ export default {
             }
 
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             let no_of_records = null;
 
             if(search_key.length >= 1){
@@ -468,32 +414,6 @@ export default {
                     ]
                 });
             }
-
-            // if(req.body.case_status == 'waiting'){
-            //     no_of_records = await UserCase.count({
-            //         where:{
-            //             case_poster_id:logged_in_user.userId,
-            //             case_status:req.body.case_status,
-            //             published:'1'
-            //         }
-            //     });
-            // }else if(req.body.case_status == 'accept'){
-            //     no_of_records = await UserCase.count({
-            //         where:{
-            //             case_poster_id:logged_in_user.userId,
-            //             case_status:req.body.case_status,
-            //             published:'1'
-            //         }
-            //     });
-            // }else if(req.body.case_status == 'completed'){
-            //     no_of_records = await UserCase.count({
-            //         where:{
-            //             case_poster_id:logged_in_user.userId,
-            //             case_status:req.body.case_status,
-            //             published:'1'
-            //         }
-            //     });
-            // }
 
             const total_pages = Math.ceil(no_of_records / no_of_records_per_page);
 
@@ -608,8 +528,6 @@ export default {
 
             const total_pages = Math.ceil(response / no_of_records_per_page);
 
-            // res.status(200).json({'success':'true','data':avilable_cases_for_bid,'total_pages':total_pages});
-
             res.status(200).json({'success':'true','data':list_contact_us,'total_pages':total_pages});
             return;
             
@@ -646,9 +564,7 @@ export default {
                 limit:limit
             });
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             list_pending_user_no = await Users.count({
                 where:{
                     status:'pending'
@@ -703,9 +619,7 @@ export default {
                 }
             });
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
 
             const total_pages = Math.ceil(list_no_users / no_of_records_per_page);
 
@@ -754,13 +668,5 @@ export default {
             res.status(422).json({'success':'false','message':'error occurred','errors':error});
             return;
         }
-        
-        // .then((response)=>{
-        //     res.status(200).json({'success':'true','data':response});
-        //     return;
-        // }).catch((error)=>{
-        //     res.status(422).json({'success':'false','message':'error occurred','errors':error});
-        //     return;
-        // });
     },
 }

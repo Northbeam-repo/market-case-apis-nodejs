@@ -1,14 +1,13 @@
 import bcrypt from 'bcrypt';
-import fs, { readdirSync } from 'fs';
+import fs from 'fs';
 import validator from 'validator';
 
 import PDFDocument from 'pdfkit';
-import pkg from 'pdfkit';
 import node_path from "path";
 import ejs from 'ejs';
 import path from 'path';
 import { URL } from 'url';
-import { Op, where } from 'sequelize';
+import { Op } from 'sequelize';
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import checkAvailability from '../utils/check-availablity.js';
 
@@ -20,7 +19,6 @@ const ProfileCaseCreationTime = db.ProfileCaseCreationTime;
 const NotificationSetting = db.NotificationSetting;
 
 import mailer from '../utils/mailer.js';
-import checkEligibility from '../utils/check-eligibility.js';
 
 const dir_path = 'public/';
 let age = '';
@@ -35,7 +33,6 @@ export default {
             let where_clause = null;
             const { search_key } = req.body;
 
-            let search_terms = search_key.length >= 1 ? search_key : ['plaintiff','lawyer','litigation_firm'];
             if(search_key.length >= 1){
                 where_clause = {
                     [Op.not]:[
@@ -89,9 +86,7 @@ export default {
                 limit: limit
             });
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             const response = await Users.count({
                 where:where_clause
             });
@@ -115,20 +110,9 @@ export default {
     listCurrentUserInfo: async (req,res) => {
         
         try {
-            let user_errors = {};
-            let logged_in_user = null;            
+            let logged_in_user = null;
             logged_in_user = decodeJwtToken(req,res);
 
-            // console.log("proceeded", logged_in_user);
-            // return;
-            // console.log(logged_in_user_id);
-            // return;
-            // user_errors.user_id = ['please provide user id'];
-            // if(validator.isEmpty(req.body.user_id)){
-            //     res.status(422).json({'success':'false','message':'error occurred','errors':user_errors});
-            //     return;
-            // }
-            // console.log("proceed")
             const user_information = await Users.findOne({
                 where: {
                     // id: req.body.user_id
@@ -152,7 +136,6 @@ export default {
                 where:{user_id:logged_in_user.userId}
             });
 
-            // Lawyer doesnt have marital status / occupation / employer
             // LF doesnt have occupation / employer
             if(logged_in_user.userType == 'lawyer'){
                 
@@ -253,14 +236,12 @@ export default {
     listUserInfoById: async (req,res) => {
         
         try {
-            let user_errors = {};
-            let logged_in_user = null;            
+            let logged_in_user = null;
             logged_in_user = decodeJwtToken(req,res);
 
             const user_information = await Users.findOne({
                 where: {
                     id: req.body.user_id
-                    // id:logged_in_user.userId
                 },
                 include: [
                     {
@@ -280,7 +261,6 @@ export default {
                 where:{user_id:logged_in_user.userId}
             });
 
-            // Lawyer doesnt have marital status / occupation / employer
             // LF doesnt have occupation / employer
             if(logged_in_user.userType == 'lawyer'){
                 
@@ -429,8 +409,7 @@ export default {
             const upper_case= new RegExp('(?=.*[A-Z])');
             const numeric_values= new RegExp('(?=.*[0-9])');
             const special_characters =  new RegExp('(?=.*[!@#\$%\^&\*])');
-            const eight_characters =  new RegExp('(?=.{8,})');
-            
+
             if(!lower_case.test(password)){
                 user_errors.password = ['password must contain small alphabets'];
             }
@@ -640,7 +619,6 @@ export default {
                 return;
             }
 
-            // let random_number = qResult.verification_code;
             let mailOptions = null;
             ejs.renderFile(path.join(__dirname, '../public/views/templates/account-verification.ejs'), {random_number}, (err,data) => {
                 
@@ -778,7 +756,6 @@ export default {
             if(req.body.hasOwnProperty('law_firm_name')){
                 
                 const {first_name,middle_name,last_name,dob,gender,ethnicity,marital_status,phone_number,occupation,employer,law_firm_name,law_firm_url,state} = req.body;
-                user_id = req.body.user_id;
                 payload_update_profile = {
                     first_name:first_name,
                     middle_name:middle_name,
@@ -791,7 +768,6 @@ export default {
                     employer:employer,
                     firm_name:law_firm_name,
                     url:law_firm_url,
-                    // firm_address:firm_address,
                     state:state
                 }
 
@@ -803,53 +779,11 @@ export default {
                     user_errors.law_firm_url = ['firm url is required'];
                 }
 
-                // if(validator.isEmpty(firm_address)){
-                //     user_errors.firm_address = ['firm address is required'];
-                // }
-
-                // if(validator.isEmpty(req.body.bar_addmitance_date[0].month) || validator.isEmpty(req.body.bar_addmitance_date[0].day) || validator.isEmpty(req.body.bar_addmitance_date[0].year || validator.isEmpty(req.body.bar_addmitance_date[0].state_id))){
-                //     user_errors.bar_addmitance_date = ['all fields of bar admittance date are required'];
-                // }
-
-                // if(validator.isEmpty(req.body.bar_addmitance_date[0].month)){
-                //     if(validator.isEmpty(req.body.bar_addmitance_date[0].day)){
-                //         if(validator.isEmpty(req.body.bar_addmitance_date[0].year)){
-                //             if(validator.isEmpty(req.body.bar_addmitance_date[0].state_id)){
-                //                 user_errors.bar_addmitance_date = ['all fields of bar admittance date are required'];
-                //             }
-                //         }
-
-                //     }
-                // }
-
                 if(Object.keys(user_errors).length > 0){
                     res.status(422).json({'success':'false','message':'error occurred','errors':user_errors});
                     return;
                 }
 
-                // From here
-                // let bar_addmitance_date1 = [
-                //     {
-                //         "month": "",
-                //         "day": "6",
-                //         "year": "2017",
-                //         "state_id": "4",
-                //         "user_id": "8"
-                //     },
-                //     {
-                //         "month": "1",
-                //         "day": "4",
-                //         "year": "2019",
-                //         "state_id": "3",
-                //         "user_id": "8"
-                //     }
-                // ];
-
-                // if(req.body.bar_addmitance_date[0].hasOwnProperty('month') && req.body.bar_addmitance_date[0].hasOwnProperty('day') && req.body.bar_addmitance_date[0].hasOwnProperty('year') == "" && req.body.bar_addmitance_date[0].hasOwnProperty('state_id') == null){
-                //     user_errors.month = ['minimum one Bar Admittance Date is required'];
-                //     res.status(422).json({'success':'true','message':'error occurred','errors':user_errors});
-                //     return;
-                // }
                 for(let items of req.body.bar_addmitance_date){
                     
 
@@ -877,7 +811,6 @@ export default {
                         return;
                     }
                 }
-                // To here
                 const check_bar_reg_states = req.body.bar_addmitance_date.filter(element =>{
                     if(element.hasOwnProperty('state_id')){
                         return true;
@@ -906,7 +839,6 @@ export default {
                 }
             }else if(req.body.hasOwnProperty('litigation_firm_name')){
                 const {first_name,middle_name,last_name,dob,gender,ethnicity,marital_status,phone_number,occupation,employer,litigation_firm_name,firm_phone_number,litigation_firm_url} = req.body;
-                user_id = req.body.user_id;
                 payload_update_profile = {
                     first_name:first_name,
                     middle_name:middle_name,
@@ -920,19 +852,13 @@ export default {
                     employer:employer,
                     firm_name:litigation_firm_name,
                     firm_phone_number:firm_phone_number,
-                    // firm_email:firm_email,
                     url:litigation_firm_url,
-                    // firm_address:firm_address
                 }
                 
                 if(validator.isEmpty(litigation_firm_name)){
                     user_errors.litigation_firm_name = ['firm name is required'];
                 }
-                
-                // if(validator.isEmpty(firm_email)){
-                //     user_errors.firm_email = ['firm email is required'];
-                // }
-                
+
                 if(validator.isEmpty(firm_phone_number)){
                     user_errors.firm_phone_number = ['firm phone number is required'];
                 }
@@ -945,14 +871,6 @@ export default {
                     user_errors.litigation_firm_url = ['firm url is required'];
                 }
 
-                // if(validator.isEmpty(firm_address)){
-                //     user_errors.firm_address = ['firm address is required'];
-                // }
-
-                // if(validator.isEmpty(req.body.marital_status)){
-                //     user_errors.marital_status = ['marital status is required'];
-                // }
-
                 if(Object.keys(user_errors).length > 0){
                     res.status(422).json({'success':'false','message':'error occurred','errors':user_errors});
                     return;
@@ -960,7 +878,6 @@ export default {
 
             }else{
                 const {first_name,middle_name,last_name,dob,gender,ethnicity,marital_status,phone_number,occupation,employer} = req.body;
-                user_id = req.body.user_id;
                 payload_update_profile = {
                     first_name:first_name,
                     middle_name:middle_name,
@@ -983,7 +900,6 @@ export default {
             
             const result = await UserProfileDetail.update(payload_update_profile,{
                 where:{
-                    // user_id:user_id
                     user_id:logged_in_user.userId
                 }
             });
@@ -1055,7 +971,6 @@ export default {
 
             const qResult = await UserProfileDetail.update(payload,{
                 where:{
-                    // user_id:user_id
                     user_id:logged_in_user.userId
                 }
             });
@@ -1065,8 +980,6 @@ export default {
                 res.status(422).json({'success':'false','message':'error occurred','errors':user_errors});
                 return;
             }
-
-            // profileCompletionMeter.updateProfileStep2Meter(req);
 
             res.status(200).json({'success':'true','message':'profile updated'});
             return
@@ -1237,8 +1150,6 @@ export default {
     updateProfileImage: async (req,res) => {
         
         try {
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
             let user_errors = {};
             let new_profile_image = null;
             if(req.file){
@@ -1248,9 +1159,6 @@ export default {
                     return;
                 }
 
-                // let profile_image = req.file.path.replace('public\\','');
-                // new_profile_image = profile_image.replaceAll('\\','/');
-                // let new_profile_image = (req.file ? `${req.file.destination}${req.file.originalname}` : '');
                 new_profile_image = `${req.file.destination}${req.file.originalname}`;
             }else{
                 new_profile_image = null;
@@ -1258,7 +1166,6 @@ export default {
 
             const qResult = await UserProfileDetail.update({
                 profile_image:new_profile_image
-                // profile_image:`${req.file.destination}${req.file.originalname}`
             },
             {
                 where:{
@@ -1335,7 +1242,6 @@ export default {
             
             let doc_path = `public/${logged_in_user.userId}/personal_documents/${logged_in_user.userName}_mc_agreement.pdf`;
             let mc_lf_lawyer_agreement = req.files[1].fieldname == 'mc_lf_lawyer_agreement' && req.files[1].path;
-            // console.log(new_signature_image); return;
             const agreement_signature_result = await UserProfileDetail.update(
                 {
                     lf_lawyer_mc_agreement_doc:doc_path, // This be removed bcoz this (mc_lf_lawyer_agreement) field is added under in this payload
@@ -1367,15 +1273,6 @@ export default {
             .fontSize(12)
             .text(`${agreement_content}`, 100, 100);
 
-
-            // Add another page
-            // doc
-            //   .font(pdf_fonts)
-            //   .addPage()
-            //   .fontSize(25)
-            //   .text(agreement_content, 100, 100);
-
-            // Finalize PDF file
             doc.end();
 
             res.status(200).json({'success':'true','message':'agreement recorded'});
@@ -1453,7 +1350,6 @@ export default {
 
             const qResult = await Users.update(
                 {
-                    // status:req.body.status
                     status:new_status
                 },
                 {

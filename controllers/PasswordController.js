@@ -1,13 +1,9 @@
 import bcrypt from 'bcrypt';
 import forgotPasswordMailer from "../utils/forgot-password-mailer.js";
-import ejs from 'ejs';
-import path from 'path';
-import { URL } from 'url';
 import db from "../models/config.js";
 import validator from 'validator';
 const ForgotPassword = db.ForgotPassword;
 const Users = db.Users;
-const __dirname = new URL('.', import.meta.url).pathname;
 
 export default {
 
@@ -86,18 +82,6 @@ export default {
             }
 
             let market_case_email = 'no-reply@domain.com';
-            // let mailOptions = null;
-            // ejs.renderFile(path.join(__dirname, '../public/views/templates/reset-password.ejs'), {pass_verification_code}, (err,data) => {
-                
-            //     // const market_case_email = 'no-reply@domain.com';
-            //     mailOptions = {
-            //         from: `MarketCase <${market_case_email}>`,
-            //         to: email,
-            //         subject: 'Forgot Password Request',
-            //         html: data
-            //     };
-                
-            // })
 
             const mailOptions = {
                 from: `MarketCase <${market_case_email}>`,
@@ -127,7 +111,6 @@ export default {
                 const upper_case= new RegExp('(?=.*[A-Z])');
                 const numeric_values= new RegExp('(?=.*[0-9])');
                 const special_characters =  new RegExp('(?=.*[!@#\$%\^&\*])');
-                const eight_characters =  new RegExp('(?=.{8,})');
 
                 const qResult = await ForgotPassword.findOne({
                         where:{
@@ -219,7 +202,6 @@ export default {
             const upper_case= new RegExp('(?=.*[A-Z])');
             const numeric_values= new RegExp('(?=.*[0-9])');
             const special_characters =  new RegExp('(?=.*[!@#\$%\^&\*])');
-            const eight_characters =  new RegExp('(?=.{8,})');
 
             if(validator.isEmpty(old_password)){
                 user_errors.old_password = ['old password is required'];

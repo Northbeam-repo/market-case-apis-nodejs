@@ -3,14 +3,10 @@ import db from '../models/config.js';
 import { Op } from "sequelize";
 import fs from 'fs';
 import PDFDocument from 'pdfkit';
-import pkg from 'pdfkit';
-const { path } = pkg;
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import node_path from "path";
 import checkEligibility from '../utils/check-eligibility.js';
 import CaseNotification from '../notifications/new-case-notification.js'
-import cron from 'node-cron';
-
 const CaseLitigationFirmBid = db.CaseLitigationFirmBid;
 const UserProfileDetail = db.UserProfileDetail;
 const Users = db.Users;
@@ -35,11 +31,7 @@ export default {
             let month = date_time_object.getMonth()+1;
 
             const {message, interest_rate, required_amount, fund_amount, compound_type, minimum_repayment, purchase_price_cap, case_id, plaintiff_id, financing_type, category_id} = req.body;
-            let fund_amt = parseInt(fund_amount) // adding this variable in order to convert variable data type to integer for checking negative / positive validation             
-            
-            const get_profile_completion_percentage = await UserProfileDetail.findOne({
-                where:{user_id:logged_in_user.userId}
-            });
+            let fund_amt = parseInt(fund_amount) // adding this variable in order to convert variable data type to integer for checking negative / positive validation
 
             if(validator.isEmpty(message)){
                 user_errors.message = ['message is required'];
@@ -242,96 +234,7 @@ export default {
                         }
                     });
 
-
-                    // const get_lfs = await Users.findAll({
-                    //     where:{
-                    //         user_type:'litigation_firm',
-                    //         [Op.not]:[
-                    //             {id:req.body.user_id}
-                    //         ]
-                    //     }
-                    // });
-        
-                    // // Notify other LFs that bid has been assigned to another LF
-                    // let check_notification_other_bid_accept = null;
-                    // let check_notification_bid_accept = null;
-                    // for(let lfs of get_lfs){
-                    //     check_notification_other_bid_accept = await NotificationSetting.findOne({
-                    //         where:{
-                    //             // notifiable_id:logged_in_user.userId,
-                    //             notifiable_id:lfs.id,
-                    //             receive_new_case_notification:1
-                    //         }
-                    //     });
-
-                    //     if(check_notification_other_bid_accept.receive_plaintiff_other_bid_accept == 1){
-                                            
-                    //         let bid_accept_data = {
-                    //             'title': `You've received a Bid Accepting Notification`,
-                    //             'details': 'An other Litigation Funder has been selected for this case',
-                    //             'link': `litigation-firm-bids/${case_id}`
-                    //         }
-        
-                    //         let payload = {
-                    //             'notifiable_id':lfs.id,
-                    //             'data':JSON.stringify(bid_accept_data),
-                    //             'type':'receive_plaintiff_other_bid_accept'
-                    //         }
-        
-                    //         await Notification.create(payload);
-                    //     }
-
-                    // }
-                    
-                    // // Notify LF who's bid is accepted
-                    // const get_sng_lfs = await Users.findAll({
-                    //     where:{
-                    //         user_type:'litigation_firm',
-                    //         id:req.body.user_id
-                    //     }
-                    // });
-
-                    // // console.log(get_sng_lfs[0].id);
-                    // // return;
-                    // check_notification_bid_accept = await NotificationSetting.findOne({
-                    //     where:{
-                    //         // notifiable_id:logged_in_user.userId,
-                    //         notifiable_id:get_sng_lfs[0].id,
-                    //         receive_plaintiff_bid_accept:'1'
-                    //     }
-                    // });
-
-                    // // console.log(check_notification_bid_accept);
-                    // // return;
-                    // if(check_notification_bid_accept.receive_plaintiff_bid_accept == 1){
-                                        
-                    //     let bid_accept_data = {
-                    //         'title': `You've received a Bid Accepting Notification`,
-                    //         'details': 'You have been selected for this case',
-                    //         'link': `litigation-firm-bids/${case_id}`
-                    //     }
-    
-                    //     let payload = {
-                    //         'notifiable_id':get_sng_lfs[0].id,
-                    //         'data':JSON.stringify(bid_accept_data),
-                    //         'type':'receive_plaintiff_bid_accept'
-                    //     }
-    
-                    //     await Notification.create(payload);
-                    // }else{
-                    //     console.log('no');
-                    // }
-
                 }else if(status == 'withdraw'){
-                    // let check_signature = await CaseLitigationFirmBid.findOne({
-                    //     where:{
-                    //         case_id:case_id,
-                    //         user_id:req.body.user_id,
-                    //         litigation_firm_signature: {
-                    //             [Op.is]:null
-                    //         }
-                    //     }
-                    // });
 
                     let check_payment = await Payment.findOne({
                         where:{
@@ -549,9 +452,6 @@ export default {
         
         let user_errors = {};
         try {    
-            
-            // res.status(200).json(req.files);
-            // return;
             const {case_id, litigation_id, case_poster_id, agreement_content, signature_date} = req.body;
             let case_litigation_agreement_signature = null;    
 
@@ -613,18 +513,6 @@ export default {
                         user_id:litigation_id
                     }
                 });
-
-
-                // Moved in Payment Controller
-                // await CaseActivity.create({
-                //     activity_date:Date.now(),
-                //     activity_details:'You have acquired funding',
-                //     case_id:case_id,
-                //     user_id:litigation_id,
-                //     activity_type:'update_case_status'
-                // });
-                
-                // CaseNotification.caseAssignNotification(req,res);
 
             }else{
                 case_litigation_agreement_signature = await CaseLitigationFirmBid.update({

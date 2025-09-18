@@ -22,15 +22,10 @@ const decodeJwtToken = (req,res) => {
                 res.status(422).json({'status':'false','message':'error occurred','errors':token_errors});
                 return;
             }
-            // res.json(decoded.userId)
-            // console.log("got result");
             data = decoded;
-            // return decoded;
 
         });
-        // return data.userId;
         return data;
-        // console.log("not retrun", data)
     } catch (error) {
         res.status(422).json(error.message);
         return;

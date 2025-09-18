@@ -2,18 +2,12 @@ import validator from "validator";
 import fs from 'fs';
 import db from "../models/config.js";
 import PDFDocument from 'pdfkit';
-import pkg from 'pdfkit';
 import { Op } from 'sequelize';
-const { path } = pkg;
 import node_path from "path";
 import CaseNotification from '../notifications/new-case-notification.js'
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import checkEligibility from "../utils/check-eligibility.js";
 import checkAvailability from '../utils/check-availablity.js';
-
-import { count } from "console";
-import dayjs from "dayjs";
-
 const sequelize = db.sequelize;
 const dir_path = 'public/';
 const UserCase = db.UserCase;
@@ -50,8 +44,6 @@ export default {
                 }
             });
             
-            // console.log(check_pending_status.dataValues.status);
-            // return;
             const perc = await checkEligibility.checkProfilePercentage(req,res);
             if(logged_in_user.userType == 'lawyer'){
                 if(perc[0] < 100 || perc[1] < 100 || perc[2] < 100 || perc[3] < 100){
@@ -103,7 +95,6 @@ export default {
                 details:details,
                 case_poster_id:logged_in_user.userId,
                 category_id:category_id,
-                // financing_type:'New',
                 financing_type:financing_type,
                 reg_month:month
             }
@@ -117,7 +108,6 @@ export default {
 
             await CaseActivity.create({
                 activity_date:Date.now(),
-                // activity_details:'You have submitted a case',
                 activity_details:'A case has been submitted',
                 case_id:qResult.id,
                 user_id:logged_in_user.userId,
@@ -182,7 +172,6 @@ export default {
                 witnesses:witnesses,
                 medical_attention:medical_attention,
                 evidence:evidence,
-                // case_poster_id:case_poster_id,
                 case_poster_id:logged_in_user.userId,
                 category_id:category_id
             }
@@ -387,8 +376,6 @@ export default {
             const newDateTime = new Date(new Date().getTime() + bid_duration*24*60*60*1000);
             let newDate = (Date.now() + bid_duration*24*60*60*1000);
             newDate = newDate;
-            // console.log('new',newDate);
-            // return;
             let payload = {
                 'bid_duration_date' : newDate,
                 'bid_duration_date_time' : newDateTime,
@@ -522,7 +509,6 @@ export default {
 
             
             if(new_total_profile_percentage < 100){
-                // if(req.body.total_profile_percentage < 100){
                 user_errors.incomplete_profile = [`your profile is ${req.body.total_profile_percentage}%, it must be 100% completed to submit a case`];
                 res.status(422).json({'success':'false','message':'error occurred','errors':user_errors});
                 return;
@@ -600,21 +586,11 @@ export default {
             .fontSize(12)
             .text(`${agreement_content}`, 100, 100);
 
-
-            // Add another page
-            // doc
-            //   .font(pdf_fonts)
-            //   .addPage()
-            //   .fontSize(25)
-            //   .text(agreement_content, 100, 100);
-
-            // Finalize PDF file
             doc.end();
 
             let doc_path = `public/${case_poster_id}/case_documents/${case_id}/palintiff_mc_agreement.pdf`;
             const agreement_signature_result = await UserCase.update(
                 {
-                    // mc_agreement_doc:doc_path,
                     mc_agreement_doc:doc_path,
                     mc_agreement_signature:new_signature_image,
                     agreement_date:agreement_date,
@@ -648,9 +624,6 @@ export default {
     publishCase: async (req,res) => {
         let user_errors = {};
         try {
-
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
 
             if(!req.body.case_id){
                 user_errors.case_id = ['case id is required'];
@@ -705,7 +678,6 @@ export default {
                         receive_new_case_notification:'1'
                     }
                 });
-                // console.log(lfs.id);
             }
 
 
@@ -715,16 +687,6 @@ export default {
             
             res.status(200).json({'success':'true','message':'case published'});
             return;
-
-            // .then((response)=>{
-            //     CaseNotification.sendNewCaseNotification(req.body.case_id,res);
-            //     res.status(200).json({'success':'true','message':'case published'});
-            //     return;
-            // }).catch((error)=>{
-            //     user_errors.exception_error = [error.message]
-            //     res.status(422).json({'success':'false','message':'exception error','errors':exception_error});
-            //     return;
-            // });
 
         } catch (error) {
             let exception_error = {};
@@ -737,8 +699,6 @@ export default {
     // for Case Activity Additional Details Button
     additionCaseDetails: async (req,res) => {
         try {
-            // console.log(req.body);
-            // return;
             let user_errors = {};
             const {additional_title, additional_details, case_id} = req.body;
 
@@ -898,48 +858,6 @@ export default {
             if(check_notification){
                 CaseNotification.newFAQNotification(req_obj_plaintiff,res);
             }
-
-            // LF Notifications if LF Favourite that case or Bid on that case
-            // let get_lf_details = await Users.findAll({
-            //     where:{
-            //         user_type:'litigation_firm'
-            //     }
-            // });
-            
-            // if(get_lf_details){
-            //     for(let lf_obj of get_lf_details){
-            //         let check_lf_bids = null;
-            //         check_lf_bids = await CaseLitigationFirmBid.findAll({
-            //             where:{
-            //                 user_id:lf_obj.id
-            //             }
-            //         });
-
-            //         if(check_lf_bids){
-            //             for(let lf_bid_obj of check_lf_bids){
-            //                 // console.log(lf_bid_obj.user_id);
-            //                 let check_lf_bid_notification = null;
-            //                 check_lf_bid_notification = await NotificationSetting.findOne({
-            //                     where:{
-            //                         notifiable_id:lf_bid_obj.user_id,
-            //                         new_question_notification:'1'
-            //                     }
-            //                 });
-        
-            //                 let req_obj_lf = {
-            //                     'notifiable_id':lf_bid_obj.user_id,
-            //                     'case_id':req.body.case_id
-            //                 }
-                            
-            //                 if(check_lf_bid_notification){
-            //                     CaseNotification.newFAQNotification(req_obj_lf,res);
-            //                 }
-            //             }
-            //         }
-            //     }
-            // }
-
-
 
             res.status(201).json({'success':'true','message':'FAQ added'});
             return;
@@ -1104,25 +1022,11 @@ export default {
             let where_clause = [];
             let date_now = Date.now(); // this is being used for query filter
             let case_ids = [];
-            let fav_case_ids = [];
-
-            // if(validator.isEmpty(req.body.offset)){
-            //     user_errors.offset = ['offset is required for pagination'];
-            // }
-            
-            // if(validator.isEmpty(req.body.limit)){
-            //     user_errors.limit = ['limit is required for pagination'];
-            // }
-
-            // const offset1 = parseInt(req.body.offset);
-            // const limit = parseInt(req.body.limit);
             let all_categories = [];
             let list_categories = await Category.findAll({attributes:['id']});
             for(let category of list_categories){
                 all_categories.push(category.id);
             }
-            // res.status(200).json(all_categories);
-            // return;
 
             const lf_bid_recs = await CaseLitigationFirmBid.findAll({
                 where:{
@@ -1143,19 +1047,11 @@ export default {
                 } // for of
 
                 for(let fav_items of lf_bid_fav){
-                //    fav_case_ids.push(fav_items.case_id);            
-                   case_ids.push(fav_items.case_id);            
+                   case_ids.push(fav_items.case_id);
                 } // for of
-
-                // res.status(200).json(case_ids);
-                // return;
-
-                // console.log(case_ids);
-                // return;
                 
                 where_clause = {
                     id:{[Op.not]:case_ids}, // If any lawyer has already bid on the case will not be displayed to that LF
-                    // id:{[Op.not]:fav_case_ids},
                     published:'1',
                     case_status:req.body.status,
                     category_id:(req.body.case_type ? req.body.case_type : all_categories),
@@ -1210,13 +1106,9 @@ export default {
                     ['amount_required',sort_funding],
                     ['bid_duration_date',sort_remaining_time]
                 ]
-                // offset:offset1,
-                // limit:limit
             })
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             const response = await UserCase.count({
                 where:where_clause
             });
@@ -1234,7 +1126,6 @@ export default {
     },
 
     listSingleUserCases: async (req,res) => {
-        let user_errors = {};
         try {
             let logged_in_user = null;            
             logged_in_user = decodeJwtToken(req,res);
@@ -1379,7 +1270,6 @@ export default {
                         {user_id:logged_in_user.userId},
                         {plaintiff_id:logged_in_user.userId}
                     ],
-                    // user_id:logged_in_user.userId,
                     status:'accept'
                 }
             });
@@ -1448,28 +1338,6 @@ export default {
                     id:req.body.case_id
                 },
                 include:include_models
-
-                
-                // include:[
-                //     {
-                //         model:Users,
-                //         attributes:{
-                //             exclude:['password','verification_code','createdAt','updatedAt']
-                //         }
-                //     },
-                //     {
-                //         model:UserProfileDetail
-                //     },
-                //     {
-                //         model:CaseDocument
-                //     },
-                //     {
-                //         model:CaseLitigationFirmBid,
-                //     },
-                //     {
-                //         model:CaseFaq
-                //     }
-                // ]
             });
 
             const list_assigned_lawyer = await LawyerAssignedCase.findOne({
@@ -1529,7 +1397,6 @@ export default {
             let qResult = await UserCase.findAll({
 
                 where:{
-                    // case_poster_id:req.body.user_id,
                     case_poster_id:logged_in_user.userId,
                     case_status:req.body.case_status
                 },
@@ -1575,9 +1442,7 @@ export default {
     listCasesByStatus: async (req,res) => {
         let user_errors = {};
         try {
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
-            
+
             if(validator.isEmpty(req.body.case_id)){
                 user_errors.case_id = ['user id is required'];
             }
@@ -1690,11 +1555,7 @@ export default {
                 limit: limit,
             });
 
-            // const list_user_cases = await sequelize.query(`SELECT * FROM user_cases INNER JOIN case_litigation_firm_bids ON user_cases.id = case_litigation_firm_bids.case_id INNER JOIN user_profile_details ON case_litigation_firm_bids.user_id = user_profile_details.user_id WHERE user_cases.case_poster_id = ${logged_in_user.userId} AND user_cases.case_status = '${req.body.case_status}' AND published = '1' ORDER BY case_litigation_firm_bids.id DESC limit ${limit} offset ${offset1} `);
-
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             let no_of_records = null;
             if(req.body.case_status == 'waiting'){
                 no_of_records = await UserCase.count({
@@ -1759,9 +1620,7 @@ export default {
 
             const list_user_cases = await sequelize.query(`SELECT * FROM user_cases INNER JOIN case_litigation_firm_bids ON user_cases.id = case_litigation_firm_bids.case_id INNER JOIN user_profile_details ON case_litigation_firm_bids.user_id = user_profile_details.user_id WHERE user_cases.case_poster_id = ${logged_in_user.userId} AND case_litigation_firm_bids.status = '${req.body.case_status}' AND published = '1' AND user_cases.active = '1' ORDER BY case_litigation_firm_bids.id DESC limit ${limit} offset ${offset1}`);
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             let no_of_records = null;
             if(req.body.case_status == 'waiting'){
                 no_of_records = await UserCase.count({
@@ -1805,27 +1664,6 @@ export default {
     plaintiffOpenAuctionBiddingByCaseWithPagination: async (req,res) => {
         let user_errors = {};
         try {
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
-
-            // let qResult = await CaseLitigationFirmBid.findAll({
-
-            //     where:{
-            //         case_id:req.body.case_id,
-            //         status:req.body.case_status
-            //     },
-
-            //     include:[
-            //         {
-            //             model:Users,
-            //             attributes:{
-            //                 exclude:['password','verification_code','createdAt','updatedAt']
-            //             }
-            //         },
-            //     ]
-            // });
-
-            // res.status(200).json({'success':'true','data':qResult})
 
             if(validator.isEmpty(req.body.offset)){
                 user_errors.offset = ['offset is required for pagination'];
@@ -1860,9 +1698,7 @@ export default {
                 ]
             });
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             const response = await CaseLitigationFirmBid.count({});
             const total_pages = Math.ceil(response / no_of_records_per_page);
             res.status(200).json({'success':'true','data':caseLitigationFirmBidData,'pages':total_pages});
@@ -1879,8 +1715,6 @@ export default {
     listLFBidsOnCase: async (req,res) => {
         try {
             let user_errors = {};
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
 
             if(validator.isEmpty(req.body.offset)){
                 user_errors.offset = ['offset is required for pagination'];
@@ -1918,14 +1752,6 @@ export default {
                     fund_amount_sort = 'ASC';
                 }
             }
-
-            if(req.body.sort_fee){
-                if(req.body.sort_fee == 'low to high'){
-                    interest_rate_sort = 'DESC';
-                }else{
-                    interest_rate_sort = 'ASC';
-                }
-            }
  
             if(req.body.purchase_price_cap){
                 let new_ppc = req.body.purchase_price_cap.split('-')
@@ -1952,21 +1778,15 @@ export default {
                     plaintiff_signature:{
                         [Op.not]: null
                     }
-                    // status:'accept'
                 }
             });
-
-            // console.log(check_case_bid_status_query[0].dataValues.id); return;
 
             if(check_case_bid_status_query[0]){
                 check_case_bid_status = check_case_bid_status_query[0].dataValues.id; // If a Single Bid Accepted
             }
             check_case_status = (check_case_status_query ? 'accepted' : ''); // If Payment of Case has been made and case assigfned to a LF
             
-            // get_all_users_raw = await sequelize.query(`SELECT * FROM case_litigation_firm_bids INNER JOIN user_profile_details ON case_litigation_firm_bids.user_id = user_profile_details.user_id WHERE case_litigation_firm_bids.case_id=${req.body.case_id} AND compound_type ${compound_type} AND purchase_price_cap BETWEEN ${ppc_from} AND ${ppc_to} AND minimum_repayment BETWEEN ${mrp_from} AND ${mrp_to} limit ${limit} offset ${offset1}`);
             get_all_users_raw = await sequelize.query(`SELECT *,case_litigation_firm_bids.status as status,case_litigation_firm_bids.id as bid_id, users.status as user_status,user_type FROM case_litigation_firm_bids INNER JOIN user_profile_details ON case_litigation_firm_bids.user_id = user_profile_details.user_id INNER JOIN users ON case_litigation_firm_bids.plaintiff_id = users.id INNER JOIN user_cases ON case_litigation_firm_bids.case_id = user_cases.id WHERE case_litigation_firm_bids.case_id=${req.body.case_id} AND compound_type ${compound_type} AND purchase_price_cap BETWEEN ${ppc_from} AND ${ppc_to} AND minimum_repayment BETWEEN ${mrp_from} AND ${mrp_to} limit ${limit} offset ${offset1}`);
-            // get_all_users_raw = await sequelize.query(`SELECT *,case_litigation_firm_bids.status as status, users.status as user_status,user_type FROM case_litigation_firm_bids INNER JOIN user_profile_details ON case_litigation_firm_bids.user_id = user_profile_details.user_id INNER JOIN users ON case_litigation_firm_bids.plaintiff_id = users.id INNER JOIN user_cases ON case_litigation_firm_bids.case_id = user_cases.id  INNER JOIN case_favourites ON case_litigation_firm_bids.case_id = case_favourites.fav_case_id WHERE case_litigation_firm_bids.case_id=${req.body.case_id} AND compound_type ${compound_type} AND purchase_price_cap BETWEEN ${ppc_from} AND ${ppc_to} AND minimum_repayment BETWEEN ${mrp_from} AND ${mrp_to} limit ${limit} offset ${offset1}`);
-            // get_all_users_raw = await sequelize.query(`SELECT *,case_litigation_firm_bids.status as status, users.status as user_status,user_type,case_favourites.id as fav_id, case_favourites.case_id as fav_case_id, case_favourites.plaintiff_id as fav_plaintiff_id,case_favourites.user_id as fav_user_id FROM case_litigation_firm_bids INNER JOIN user_profile_details ON case_litigation_firm_bids.user_id = user_profile_details.user_id INNER JOIN users ON case_litigation_firm_bids.plaintiff_id = users.id INNER JOIN user_cases ON case_litigation_firm_bids.case_id = user_cases.id INNER JOIN case_favourites ON case_litigation_firm_bids.case_id = case_favourites.fav_case_id WHERE case_litigation_firm_bids.case_id=${req.body.case_id} AND compound_type ${compound_type} AND purchase_price_cap BETWEEN ${ppc_from} AND ${ppc_to} AND minimum_repayment BETWEEN ${mrp_from} AND ${mrp_to} limit ${limit} offset ${offset1}`);
 
             if(validator.isEmpty(req.body.case_id)){
                 user_errors.case_id = ['case id is required'];
@@ -1974,9 +1794,7 @@ export default {
                 return;
             }
             
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page;
             const response = await CaseLitigationFirmBid.count({
                 where:{
                     case_id:req.body.case_id
@@ -2000,8 +1818,6 @@ export default {
     listLFFavCase: async (req,res) => {
         try {
             let user_errors = {};
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
 
             if(validator.isEmpty(req.body.offset)){
                 user_errors.offset = ['offset is required for pagination'];
@@ -2020,52 +1836,12 @@ export default {
                 return;
             }
 
-            const offset1 = parseInt(req.body.offset);
-            const limit = parseInt(req.body.limit);
             let get_all_users_raw = null;
-            
-            // let compound_type = (req.body.compound_type ? `= ${req.body.compound_type}` : 'BETWEEN 1 AND 4');
-            // let ppc_from = 0;
-            // let ppc_to = 9999999999;
-            // let mrp_from = 0;
-            // let mrp_to = 9999999999;
-            // let fund_amount_sort = 'ASC';
-            // let interest_rate_sort = 'ASC';
-            
-            // if(req.body.sort_funding){
-            //     if(req.body.sort_funding == 'low to high'){
-            //         fund_amount_sort = 'DESC';
-            //     }else{
-            //         fund_amount_sort = 'ASC';
-            //     }
-            // }
-
-            // if(req.body.sort_fee){
-            //     if(req.body.sort_fee == 'low to high'){
-            //         interest_rate_sort = 'DESC';
-            //     }else{
-            //         interest_rate_sort = 'ASC';
-            //     }
-            // }
-    
-            // if(req.body.purchase_price_cap){
-            //     let new_ppc = req.body.purchase_price_cap.split('-')
-            //     ppc_from = new_ppc[0];
-            //     ppc_to = new_ppc[1];
-            // }
-            // if(req.body.minimum_repayment){
-            //     console.log(req.body.minimum_repayment);
-            //     let new_mrp = req.body.minimum_repayment.split('-')
-            //     mrp_from = new_mrp[0];
-            //     mrp_to = new_mrp[1];
-            // }
             
             get_all_users_raw = await sequelize.query(`SELECT * FROM case_favourites INNER JOIN users ON users.id = case_favourites.user_id INNER JOIN user_profile_details ON user_profile_details.user_id = case_favourites.user_id INNER JOIN user_cases ON user_cases.id = case_favourites.case_id WHERE case_favourites.case_id=${req.body.case_id}`);
             
             
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page;
             const response = await CaseFavourite.count({
                 where:{
                     case_id:req.body.case_id
@@ -2097,8 +1873,6 @@ export default {
             logged_in_user = decodeJwtToken(req,res);
             const { case_id, plaintiff_id, nda_content, signature_date } = req.body;
 
-            // console.log(req.files);
-            // return;
             if(validator.isEmpty(case_id)){
                 user_errors.case_id = ['case id is required'];
             }
@@ -2114,7 +1888,7 @@ export default {
             if(!req.files){
                 user_errors.nda_signature = ['signature date is required'];
             }
-            // console.log(`${req.files[0].destination}${req.files[0].filename}`);
+
             nda_signature_path = (`${req.files[0].destination}${req.files[0].filename}`);
 
             if(Object.keys(user_errors).length > 0){

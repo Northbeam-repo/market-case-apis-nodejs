@@ -5,7 +5,6 @@ const CaseFavourite = db.CaseFavourite;
 const UserCase = db.UserCase;
 const Users = db.Users;
 const CaseDocument = db.CaseDocument;
-const CompoundType = db.CompoundType;
 const UserProfileDetail = db.UserProfileDetail;
 
 export default {
@@ -74,8 +73,6 @@ export default {
 
         try {
             let user_errors = {};
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
             const {id} = req.body;
 
             if(validator.isEmpty(id)){
@@ -86,11 +83,6 @@ export default {
                 res.status(422).json({'success':'false','message':'error occured','errors':user_errors});
                 return;
             }
-
-            // const payload = {
-            //     case_id : case_id,
-            //     user_id : logged_in_user.userId
-            // }
 
             const payload = {
                 id : id
@@ -155,17 +147,11 @@ export default {
                         model:CaseDocument
                     }
                 ],
-                // order:[
-                //     ['amount_required',sort_funding],
-                //     ['bid_duration_date',sort_remaining_time]
-                // ],
                 offset:offset1,
                 limit:limit
             });
 
-            const page_no = 0;
             const no_of_records_per_page = req.body.limit;
-            const offset = (page_no-1) * no_of_records_per_page; 
             const response = await CaseFavourite.count({
                 where:where_clause
             });
@@ -174,18 +160,6 @@ export default {
 
             res.status(200).json({'success':'true','data':list_favourite_cases,'total_pages':total_pages});
             return;
-
-            // res.status(200).json({'success':'true','data':list_favourite_cases});
-            // return;
-
-
-            // .then((response)=>{
-            //     res.status(200).json({'success':'true','data':response});
-            //     return;
-            // }).catch((error)=>{
-            //     res.status(200).json({'success':'true','data':response});
-            //     return;
-            // });
 
         }catch(error) {
             let exception_error = {};

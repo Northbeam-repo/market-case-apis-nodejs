@@ -1,4 +1,4 @@
-import Jwt, { decode } from 'jsonwebtoken'
+import Jwt from 'jsonwebtoken'
 import express from 'express'
 const app = express()
 
@@ -22,7 +22,6 @@ export default app.use((req, res, next) => {
                 res.status(422).json({'status':'false','message':'error occurred','errors':token_errors});
                 return;
             }
-            // console.log(`User Id: ${decoded.userId}`);
             return true;
         });
         

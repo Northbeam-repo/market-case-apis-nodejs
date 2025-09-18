@@ -14,17 +14,7 @@ export default {
         try {
             
             const lawyer_data = await Users.findAll({
-                // where:{
-                //     user_type:'lawyer'
-                // },
-                // include:[
-                //     {
-                //         model:UserProfileDetail
-                //     }
-                // ]
-
-
-                where:{    
+                where:{
                     user_type:'lawyer',
                     [Op.or]: {
                         name: {
@@ -52,7 +42,7 @@ export default {
         }
     },
 
-    // Assignin Lawyer to Case
+    // Assign Lawyer to Case
     assignLawyer: async (req,res) => {
 
         let exception_error = {};
@@ -98,14 +88,6 @@ export default {
             
 
                 const lawyer_data = await LawyerAssignedCase.create(payload);
-
-                const update_activity_lawyer = await CaseActivity.update({
-                    lawyer_id:lawyer_id
-                },{
-                    where:{
-                        case_id:case_id
-                    }
-                });
 
                 if(!lawyer_data){
                     user_errors.db_error = ['case could not be assigned'];

@@ -2,10 +2,8 @@ import validator from 'validator';
 import db from '../models/config.js';
 const sequelize = db.sequelize;
 const Users = db.Users;
-const UserCase = db.UserCase;
 const Category = db.Category;
 const CaseLitigationFirmBid = db.CaseLitigationFirmBid;
-const ProfileCaseCreationTime = db.ProfileCaseCreationTime;
 import { Op } from 'sequelize';
 
 export default {
@@ -24,7 +22,6 @@ export default {
                 }
     
                 for(let day1 of days_array){
-                    // list_new_reg_cases = await sequelize.query(`SELECT (COUNT(*)/${day}) as day FROM daily_active_users WHERE reg_day = ${day}`);
                     list_new_reg_cases = await sequelize.query(`SELECT (COUNT(*)) as day FROM daily_active_users WHERE reg_day = ${day1}`);
                     new_data_array.push(list_new_reg_cases[0][0]);
                 }
@@ -48,9 +45,7 @@ export default {
                 let list_new_reg_users =  null;
                 let months = ['01','02','03','04','05','06','07','08','09','10','11','12'];
                 let new_data_array = [];
-                const d = new Date();
-                let day = d.getDate();
-    
+
                 for(let month of months){
                     list_new_reg_users = await sequelize.query(`SELECT (COUNT(*)) as month FROM users WHERE reg_month = ${month}`);
                     new_data_array.push(list_new_reg_users[0][0]);
@@ -66,37 +61,12 @@ export default {
                 return;
             }
         },
-
-        activeTimeSpentPerSession: async (req,res) => { // Common for All roles but Yet to be discussed
-            try {
-                
-            } catch (error) {
-                let exception_error = {};
-                exception_error.exception_error = [error]
-                res.status(422).json({'success':'false','message':'error occurred','errors':exception_error});
-                return;
-            }
-        },
-
         // Plaintiff 3rd - Average/median time to create a case (from initial profile-creation until the point in which they need to provide ID)
         avgTimeProfileToCase: async (req,res) => { // This is the case for only 1st case creation after signing up
             try {
                 
-                // let current_date_time = new Date(new Date().getTime());
-                // current_date_time = current_date_time.toString()
-                const date_instance = new Date();
-                const cur_date = date_instance.getDate();
-                const cur_month = date_instance.getMonth();
-                const cur_year = date_instance.getFullYear();
-                const cur_hour = date_instance.getHours();
-                const cur_minutes = date_instance.getMinutes();
-                const cur_seconds = date_instance.getSeconds();
-                let current_date_time = `${cur_year}/${cur_month+1}/${cur_date} ${cur_hour}:${cur_minutes}:${cur_seconds}`
-                // const time_profile_to_case = await sequelize.query(`SELECT TIMEDIFF(to_time,from_time) as timed FROM profile_case_creation_times`);
                 const time_profile_to_case = await sequelize.query(`SELECT TIMEDIFF(to_time,from_time) as timed FROM profile_case_creation_times WHERE from_time IS NOT NULL AND to_time IS NOT NULL`);
-                // const time_profile_to_case = await sequelize.query(`SELECT TIMEDIFF(IFNULL(to_time,'${current_date_time}'),from_time) as timed FROM profile_case_creation_times`);
-                
-                // console.log('asdfsdaf');
+
                 if(time_profile_to_case[0][0].timed != null){
 
                     let ti = time_profile_to_case[0];
@@ -111,8 +81,6 @@ export default {
                         s.push(parseInt(time_array[2]))
                     }
                     
-                    // return;
-                    // Calculating Hours
                     let total_hours = h.reduce(hours);
                     function hours(total, num) {
                         return total + num;
@@ -154,9 +122,6 @@ export default {
     
             try {    
     
-                let list_new_reg_cases =  null;
-                let months = ['01','02','03','04','05','06','07','08','09','10','11','12'];
-                let new_data_array = [];
                 const d = new Date();
                 let day = d.getDate();
     
@@ -174,7 +139,6 @@ export default {
                 let sng_per_week_record = {}
                 let sng_per_month_record = {}
                 for(let category of list_categories){
-                    // list_no_user_in_category_per_day = await sequelize.query(`SELECT categories.name,(COUNT(user_cases.id)/${day}) as no_of_cases FROM user_cases INNER JOIN categories ON user_cases.category_id = categories.id WHERE category_id = ${category.id}`);
                     list_no_user_in_category_per_day = await sequelize.query(`SELECT(COUNT(id)/${day}) as no_of_cases FROM user_cases WHERE category_id = ${category.id}`);
                     sng_per_day_record = list_no_user_in_category_per_day[0][0];
                     sng_per_day_record.name = category.name;
@@ -183,9 +147,7 @@ export default {
     
                 // Average for per week
                 for(let category of list_categories){
-                    // list_no_user_in_category_per_week = await sequelize.query(`SELECT categories.name,(COUNT(user_cases.id)/7) as no_of_cases FROM user_cases INNER JOIN categories ON user_cases.category_id = categories.id WHERE category_id = ${category.id}`);
                     list_no_user_in_category_per_week = await sequelize.query(`SELECT (COUNT(user_cases.id)/7) as no_of_cases FROM user_cases WHERE category_id = ${category.id}`);
-                    // new_list_no_user_in_category_per_week.push(category.name,list_no_user_in_category_per_week[0][0]);
                     sng_per_week_record = list_no_user_in_category_per_week[0][0];
                     sng_per_week_record.name = category.name;
                     new_list_no_user_in_category_per_week.push(sng_per_week_record);
@@ -193,9 +155,7 @@ export default {
     
                 // Average for per month
                 for(let category of list_categories){
-                    // list_no_user_in_category_per_month = await sequelize.query(`SELECT categories.name,(COUNT(user_cases.id)/30) as no_of_cases FROM user_cases INNER JOIN categories ON user_cases.category_id = categories.id WHERE category_id = ${category.id}`);
                     list_no_user_in_category_per_month = await sequelize.query(`SELECT (COUNT(user_cases.id)/30) as no_of_cases FROM user_cases WHERE category_id = ${category.id}`);
-                    // new_list_no_user_in_category_per_month.push(category.name,list_no_user_in_category_per_month[0][0]);
                     sng_per_month_record = list_no_user_in_category_per_month[0][0];
                     sng_per_month_record.name = category.name;
                     new_list_no_user_in_category_per_month.push(sng_per_month_record);
@@ -216,7 +176,6 @@ export default {
         listNoUsersNotUploadCase: async (req,res) => { // for plaintiff
             try {
 
-                let cnt = 0;
                 let no = null;
                 let list_cases = null;
                 let new_list_users = [];
@@ -243,18 +202,6 @@ export default {
                 no = ((list_users.length) - (new_list_users.length));
                 res.status(200).json({'success':'true','message':'user case not uploaded','data':no});
                 return;
-                
-            } catch (error) {
-                let exception_error = {};
-                exception_error.exception_error = [error]
-                res.status(422).json({'success':'false','message':'error occurred','errors':exception_error});
-                return;
-            }
-        },
-
-        // Plaintiff 6th - Average/median number of shortlisted lawyers by case type (Next Phase)
-        avgLawyerShLstByCategory: async (req,res) => {
-            try {
                 
             } catch (error) {
                 let exception_error = {};
@@ -328,107 +275,23 @@ export default {
                 return;
             }
         },
-
-        // Lawyer 4th Common Step in Lawyer and LF roles
-        // Time Spent on portal active action
-
-        // Lawyer 5th Step is Common as LF's
-
-        // Lawyer 6th 
-        avgTimeLawyerAuctionAgreement: async (req,res) => { //This Step will be added in 2nd phase
-            try {
-                
-            } catch (error) {
-                let exception_error = {};
-                exception_error.exception_error = [error]
-                res.status(422).json({'success':'false','message':'error occurred','errors':exception_error});
-                return;
-            }
-        },
-
-        // Lawyer 7th
-        bidsRatioWonByLawyer: async (req,res) => { // This Step will be added in 2nd phase
-            try {
-                
-                const list_lawyers = await Users.findAll({
-                    where:{
-                        user_type:'lawyer'
-                    }
-                });
-
-
-            } catch (error) {
-                let exception_error = {};
-                exception_error.exception_error = [error]
-                res.status(422).json({'success':'false','message':'error occurred','errors':exception_error});
-                return;
-            }
-        },
-
-        // Lawyer 8th
-        avgBidFeeByLawyer: async (req,res) => { // This Step will be added in 2nd phase
-            try {
-                
-                const list_lawyers = await Users.findAll({
-                    where:{
-                        user_type:'lawyer'
-                    }
-                });
-
-
-            } catch (error) {
-                let exception_error = {};
-                exception_error.exception_error = [error]
-                res.status(422).json({'success':'false','message':'error occurred','errors':exception_error});
-                return;
-            }
-        },
-
-        // 1st and 2nd Steps are common in all
-        // 3rd and 4th Step common in Lawyer and LF
-
-        // 5th,6th,7th,8th will be implemented in Next Phase
-
         // LF 5th - (Note: please filter all LFs in order to make it LF specific or take a role from front end and make it post request, will be used for both Lawyer(in Next Phase) and LF (in 1st Phase)
         minMaxLFFeeByCaseType: async (req,res) => { // for now this is LF specific
 
             try {
-                const d = new Date();
-                let day = d.getDate();
 
                 const list_categories = await Category.findAll();
-
-                // Average for per day
                 let list_min_max__avg_fee_category = null;
-                // let list_min_fee_category = null;
-                // let list_max_fee_category = null;
-                // let list_avg_fee_category = null;
-
                 let new_list_min_max_avg_fee_category = [];
-                // let new_list_min__fee_category = [];
-                // let new_list_max_fee_category = [];
-                // let new_list_avg_fee_category = [];
                 let sng_max_min_avg_record = {}
 
                 for(let category of list_categories){
                     list_min_max__avg_fee_category = await sequelize.query(`SELECT MIN(interest_rate) as min_fee, MAX(interest_rate) as max_fee, AVG(interest_rate) as avg_fee FROM case_litigation_firm_bids WHERE category_id = ${category.id}`);
-                    // new_list_min__fee_category.push(category.id,category.name,list_min_fee_category[0][0]);
                     sng_max_min_avg_record = list_min_max__avg_fee_category[0][0];
                     sng_max_min_avg_record.name = category.name
                     new_list_min_max_avg_fee_category.push(sng_max_min_avg_record);
                 }
 
-                // for(let category of list_categories){
-                //     list_max_fee_category = await sequelize.query(`SELECT MAX(interest_rate) as max_fee FROM case_litigation_firm_bids WHERE category_id = ${category.id}`);
-                //     new_list_max_fee_category.push(category.id,category.name,list_max_fee_category[0][0]);
-                // }
-
-                // for(let category of list_categories){
-                //     list_avg_fee_category = await sequelize.query(`SELECT AVG(interest_rate) as avg_fee FROM case_litigation_firm_bids WHERE category_id = ${category.id}`);
-                //     new_list_avg_fee_category.push(category.id,category.name,list_avg_fee_category[0][0]);
-                // }
-
-                // res.status(200).json({'success':'true','min_fee':new_list_min__fee_category,'max_fee':new_list_max_fee_category,'avg_fee':new_list_avg_fee_category});
                 res.status(200).json({'success':'true','feese':new_list_min_max_avg_fee_category});
                 return;
 
@@ -475,7 +338,6 @@ export default {
                     return total + num;
                 }
 
-                // total Hours / minutes in an hour(60) + total minutes + total seconds / seconds in a minute (60)
                 let result = (total_hours/60)+total_minutes+(total_seconds/60);
                 
                 res.status(200).json({'success':'true','message':'lf auction agreement avg hours','data':Math.round(result)});
@@ -488,9 +350,6 @@ export default {
             }
         },
 
-        // LF 6th - Average/median time between LF auction closing and signing an agreement
-        // 6th Step of Lawyer can be reused for this by taking user type from FE and making POST request 
-        // 7th Step of Lawyer can be reused for this by taking user type from FE and making POST request 
         percentageBidsWonByLFs: async (req,res) => {
             try {
                 
@@ -537,9 +396,7 @@ export default {
                 let list_short_listed_lfs =  null;
                 let months = ['01','02','03','04','05','06','07','08','09','10','11','12'];
                 let new_data_array = [];
-                const d = new Date();
-                let day = d.getDate();
-    
+
                 for(let month of months){
                     list_short_listed_lfs = await sequelize.query(`SELECT COUNT(*) as month FROM case_litigation_firm_bids WHERE reg_month = ${month} AND status = 'accept'`);
                     new_data_array.push(list_short_listed_lfs[0][0]);

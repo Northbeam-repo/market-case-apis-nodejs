@@ -6,8 +6,6 @@ const storage = multer.diskStorage({
     },
 
     filename: function(req,file,cb){
-        // cb(null,req.body.user_id+'.jpg');
-        // cb(null,file.fieldname+'.jpg');
         cb(null,file.originalname);
     }
 });

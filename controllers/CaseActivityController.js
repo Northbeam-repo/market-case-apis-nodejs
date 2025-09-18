@@ -1,13 +1,10 @@
 import validator from 'validator';
 import db from '../models/config.js';
-import { Sequelize } from 'sequelize';
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import CaseNotification from '../notifications/new-case-notification.js'
 const CaseActivity = db.CaseActivity;
 const UserCase = db.UserCase;
-const Users = db.Users;
 const UserProfileDetail = db.UserProfileDetail;
-const sequelize = db.sequelize;
 export default {
     addCaseActivity: async (req,res) => {
         let user_errors = {};
@@ -210,8 +207,6 @@ export default {
                 ]
             });
 
-            // let list_case_activity_result = await sequelize.query(`SELECT * FROM case_activities INNER JOIN user_profile_details ON case_activities.lawyer_id INNER JOIN user_cases ON case_activities.case_id = user_cases.id WHERE case_activities.case_id = ${req.body.case_id}`);
-            
             res.status(200).json({'success':'true','data':list_case_activity_result});
             return;
 
@@ -222,8 +217,4 @@ export default {
             return;
         }
     },
-
-    // updateActivity: async (req,res) => {
-        
-    // }
 }

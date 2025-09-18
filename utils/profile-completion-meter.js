@@ -1,4 +1,3 @@
-import { Op } from "sequelize";
 import validator from "validator";
 import db from "../models/config.js";
 const UserProfileDetail = db.UserProfileDetail;
@@ -52,51 +51,4 @@ export default {
             }
         });
     },
-
-    // // Functions for Model Profile Meter
-    // calculatePersonalInformation: async (req,res) => {
-    //     let personal_information_percentageous = 30;
-        
-    //     let personal_information_result = await UserProfileDetail.findOne({
-    //         where:{id:req.body.user_id}
-    //     });
-    //     console.log(result1.dataValues);
-
-    //     personal_information_percentageous = (personal_information_result.dataValues.gender != null) ? personal_information_percentageous+=10 : personal_information_percentageous;
-    //     personal_information_percentageous = (personal_information_result.dataValues.ethnicity != null) ? personal_information_percentageous+=10 : personal_information_percentageous;
-    //     personal_information_percentageous = (personal_information_result.dataValues.marital_status != null) ? personal_information_percentageous+=10 : personal_information_percentageous;
-    //     personal_information_percentageous = (personal_information_result.dataValues.profile_image != null) ? personal_information_percentageous+=20 : personal_information_percentageous;
-    //     personal_information_percentageous = (personal_information_result.dataValues.occupation != null) ? personal_information_percentageous+=10 : personal_information_percentageous;
-    //     personal_information_percentageous = (personal_information_result.dataValues.employer != null) ? personal_information_percentageous+=10 : personal_information_percentageous;
-    //     // res.status(200).json({'success':'true','personal_information_percentageous':personal_information_percentageous});
-    // // },
-
-    // // // Functions for Model Profile Meter
-    // // calculateAddressInformation: async (req,res) => {
-    //     let address_information_percentageous = 0;
-        
-    //     let address_information_result = await UserProfileDetail.findOne({
-    //         where:{id:2}
-    //     });
-
-    //     address_information_percentageous = (address_information_result.dataValues.street != null) ? address_information_percentageous+=20 : address_information_percentageous;
-    //     address_information_percentageous = (address_information_result.dataValues.house != null) ? address_information_percentageous+=20 : address_information_percentageous;
-    //     address_information_percentageous = (address_information_result.dataValues.city != null) ? address_information_percentageous+=20 : address_information_percentageous;
-    //     address_information_percentageous = (address_information_result.dataValues.state != null) ? address_information_percentageous+=10 : address_information_percentageous;
-    //     address_information_percentageous = (address_information_result.dataValues.zip_code != null) ? address_information_percentageous+=20 : address_information_percentageous;
-    //     address_information_percentageous = (address_information_result.dataValues.country_region != null) ? address_information_percentageous+=10 : address_information_percentageous;
-    //     // res.status(200).json({'success':'true','address_information_percentageous':address_information_percentageous});
-    // // },
-
-    // // // Functions for Model Profile Meter
-    // // calculateIdVerificationInformation: async (req,res) => {
-    //     let id_verification_information_percentageous = 0;
-        
-    //     let id_verification_result = await UserProfileDetail.findOne({
-    //         where:{id:2}
-    //     });
-
-    //     id_verification_information_percentageous = (id_verification_result.dataValues.id_type != null) ? id_verification_information_percentageous+=100 : id_verification_information_percentageous;
-    //     // res.status(200).json({'success':'true','id_verification_percentageous':id_verification_information_percentageous});
-    // },
 }

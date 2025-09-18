@@ -2,7 +2,6 @@ import validator from 'validator';
 import db from '../models/config.js';
 import decodeJwtToken from '../utils/decode-jwt-token.js';
 import { Op } from 'sequelize';
-import { last } from 'pdf-lib';
 const sequelize = db.sequelize;
 const ChatPermission = db.ChatPermission;
 const Chat = db.Chat;
@@ -22,7 +21,6 @@ export default {
             let new_media_file = null;
             let logged_in_user = {};            
             logged_in_user = decodeJwtToken(req,res);
-            // let last_message = (req.body ? req.body : req.files);
             let last_message = {};
             let size_name = null;
             if(req.files && req.files.length > 0){
@@ -181,7 +179,6 @@ export default {
                     let case_data = {
                         'title': `You've received a Chat Notification`,
                         'details': `A user want's to chat with you`,
-                        // 'link': `case-detail/${get_case_litigation_bid_details.case_id}`
                     }
     
                     let payload = {
@@ -198,7 +195,6 @@ export default {
 
             }else{
                 if((check_chat_permission[0].dataValues.permission == 1 || check_chat_permission[0].dataValues.permission == 0) && logged_in_user.userType == 'plaintiff'){
-                // if((check_chat_permission[0].dataValues.permission == 1 || check_chat_permission[0].dataValues.permission == 0) && role == 'plaintiff'){
                     console.log(`${logged_in_user.userId} : ${receiver_id}`);
                     const upd = await ChatPermission.update({
                         permission:'1'
@@ -229,7 +225,6 @@ export default {
                         let case_data = {
                             'title': `You've received a Chat Notification`,
                             'details': `A user want's to chat with you`,
-                            // 'link': `case-detail/${get_case_litigation_bid_details.case_id}`
                         }
         
                         let payload = {
@@ -265,7 +260,6 @@ export default {
                             let case_data = {
                                 'title': `You've received a Chat Notification`,
                                 'details': `A user want's to chat with you`,
-                                // 'link': `case-detail/${get_case_litigation_bid_details.case_id}`
                             }
             
                             let payload = {
@@ -295,91 +289,6 @@ export default {
             return;
         }
     },
-
-    // This function will be removed
-    // listChatUsersOriginal: async (req,res) => {
-    //     let user_errors = {};
-    //     try {
-            
-    //         let logged_in_user = null;            
-    //         logged_in_user = decodeJwtToken(req,res);
-            
-    //         let get_all_users = await ChatUser.findAll({
-    //             where:{
-    //                 [Op.or]:[
-    //                     {sender_id:logged_in_user.userId},
-    //                     {receiver_id:logged_in_user.userId}
-    //                 ],
-                    
-    //                 [Op.not]:[
-    //                     {current_user:logged_in_user.userId}
-    //                 ]
-    //             },
-    //             include:[
-    //                 {
-    //                     model:Users,
-    //                     attributes:{
-    //                         exclude:['password']
-    //                     }
-    //                 },
-    //                 {
-    //                     model: UserProfileDetail,
-    //                     attributes:{
-    //                         exclude:[
-    //                             "id",
-    //                             "first_name",
-    //                             "middle_name",
-    //                             "last_name",
-    //                             "about",
-    //                             "dob",
-    //                             "gender",
-    //                             "ethnicity",
-    //                             "marital_status",
-    //                             "firm_name",
-    //                             "firm_address",
-    //                             "firm_phone_number",
-    //                             "firm_email",
-    //                             "bar_addmitance_date",
-    //                             "bar_certificate",
-    //                             "url",
-    //                             "street",
-    //                             "house",
-    //                             "city",
-    //                             "state",
-    //                             "zip_code",
-    //                             "country_region",
-    //                             "id_type",
-    //                             "id_front",
-    //                             "id_back",
-    //                             "phone_number",
-    //                             "occupation",
-    //                             "employer",
-    //                             "profile_completion_percentage",
-    //                             "user_id",
-    //                             "createdAt",
-    //                             "updatedAt",
-    //                         ]
-    //                     }
-    //                 },
-    //                 {
-    //                     model:Chat,
-    //                     limit:1,
-    //                     order:[
-    //                         ['id','desc']
-    //                     ],
-    //                 }
-    //             ]
-    //         });
-
-    //         res.status(200).json({'success':'true','data':get_all_users});
-    //         return
-
-    //     } catch (error) {
-    //         user_errors = error.message;
-    //         res.status(422).json({'success':'false','message':'exception error','errors':[user_errors]});
-    //         return;
-    //     }
-    // },
 
     listChatWithSingleUser: async (req,res) => {
         let user_errors = {};
@@ -414,8 +323,6 @@ export default {
         let user_errors = {};
         
         try {
-            let logged_in_user = null;            
-            logged_in_user = decodeJwtToken(req,res);
             const {sender_id,id} = req.body;
             
             if(validator.isEmpty(sender_id)){
@@ -435,7 +342,6 @@ export default {
                 receiver_status:'1',
             },{
                 where:{
-                    // receiver_id:logged_in_user.userId,
                     sender_id:req.body.sender_id,
                     id:req.body.id
                 }
@@ -449,7 +355,6 @@ export default {
 
             const last_read_status = await Chat.findOne({
                 where:{
-                    // receiver_id:logged_in_user.userId,
                     sender_id:req.body.sender_id,
                     id:req.body.id
                 },
@@ -501,12 +406,6 @@ export default {
                 where:{
                     receiver_id:logged_in_user.userId
                 },
-                // where:{
-                //     [Op.or]:[
-                //         {receiver_id:logged_in_user.userId},
-                //         {sender_id:logged_in_user.userId}
-                //     ]
-                // },
                 include:[
                     {
                         model:Users,
@@ -578,14 +477,8 @@ export default {
         logged_in_user = decodeJwtToken(req,res);
 
         try {
-
-            // let users = await sequelize.query(`SELECT * FROM chat_users INNER JOIN users ON chat_users.sender_id = users.id INNER JOIN user_profile_details as user_profile_details ON user_profile_details.user_id = chat_users.sender_id INNER JOIN chats ON chats.sender_id = chat_users.sender_id WHERE chat_users.receiver_id = ${logged_in_user.userId}`);
             let users = await ChatUser.findAll({
                 where:{
-                    // [Op.or]:[
-                    //     {receiver_id:logged_in_user.userId},
-                    //     {sender_id:logged_in_user.userId}
-                    // ]
                     receiver_id:logged_in_user.userId
                 },
                 include:[
@@ -636,9 +529,6 @@ export default {
                     },
                     {
                         model:Chat,
-                        // where:{
-                        //     receiver_status:'0'
-                        // },
                         attributes:{
                             exclude:[
                                 "id",
@@ -660,14 +550,6 @@ export default {
                 order:[
                     ['id','desc']
                 ],
-            });
-
-            let message_count = null;
-            message_count = await Chat.count({
-                where:{
-                    receiver_id:logged_in_user.userId,
-                    receiver_status:0
-                },
             });
 
             users = users;

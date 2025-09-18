@@ -10,17 +10,9 @@ const notificationMailer = async (res,mailOptions) => {
             pass: 'cyngwzvntljbjlsa'
         }
         
-        // service: 'brevo',
-        // auth: {
-        //     user: 'sy@marketcase.com',
-        //     pass: 'sWcSp7IFdbajMxP5'
-        // }
-        
     });
 
     await transporter.sendMail(mailOptions).then((response)=>{
-        // res.status(200).json({'success':'true','message':'notifications sent'});
-        // return;
         console.log('notification sent');
     }).catch((error)=>{
         let exception_error = {};

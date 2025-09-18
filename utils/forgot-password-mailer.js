@@ -4,11 +4,6 @@ const forgotPasswordMailer = async (res,email,mailOptions) => {
     
     const transporter = nodemailer.createTransport({
             
-        // service: 'gmail',
-        // auth: {
-        //     user: 'magjcdtest@gmail.com',
-        //     pass: 'cyngwzvntljbjlsa'
-        // }
 
         service: 'brevo',
         auth: {

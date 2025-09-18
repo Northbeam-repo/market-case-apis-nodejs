@@ -34,7 +34,6 @@ router.get('/list-feeses', verifyjwtToken, AdminController.listFeeStructure);
 
 router.post('/signup', UserController.signup);
 
-// router.get('/list-users', verifyjwtToken, UserController.listUsers);
 router.post('/list-current-user-information', verifyjwtToken, UserController.listCurrentUserInfo);
 router.post('/list-user-information-by-id', verifyjwtToken, UserController.listUserInfoById);
 router.put('/update-profile-step1', verifyjwtToken, UserController.updateProfileStep1);
@@ -75,7 +74,6 @@ router.post('/list-draft-cases', verifyjwtToken, CaseController.listDraftCase);
 router.get('/list-compound-type', verifyjwtToken, GeneralController.listCompoundTypes);
 
 router.get('/list-user-cases', verifyjwtToken, CaseController.listUserCases); // for LF
-// router.post('/list-single-user-cases', verifyjwtToken, CaseController.listSingleUserCases);
 router.get('/list-single-user-cases', verifyjwtToken, CaseController.listSingleUserCases);
 router.post('/list-single-case-detailed', verifyjwtToken, CaseController.listSingleCaseWithActivity);
 router.post('/list-single-case-detailed-by-case-id', verifyjwtToken, CaseController.listSingleCaseByCaseId);
@@ -91,7 +89,6 @@ router.post('/list-open-auction-bidding-by-case', verifyjwtToken, CaseController
 
 router.post('/change-bid-status', verifyjwtToken, BidController.changeBidStatus);
 router.post('/litigation-agreement', verifyjwtToken, uploadPlaintiffLitigationSignature, BidController.litigationAgreement);
-// router.post('/change-case-status-by-plaintiff', verifyjwtToken, BidController.changeCaseStatusByPlaintiff);
 router.get('/list-litigation-bids', verifyjwtToken, BidController.listLitigationBids);
 router.get('/list-litigation-bids-by-filter', verifyjwtToken, BidController.listLitigationBidsByFilter);
 
